@@ -1,7 +1,7 @@
 # CompanyOS — Pending Tasks Checklist
 
 > Status: [ ] Not started | [~] In progress | [x] Completed | [!] Blocked
-> Last updated: 2026-11-02 (Session 1 end)
+> Last updated: 2026-11-27 (Quick wins — S005, S006, FE005)
 
 ---
 
@@ -17,7 +17,7 @@
 | B006 | [x] | HIGH | Tasks.jsx sent empty projectId — backend @NotNull rejection | Tasks.jsx | FIXED Session 1 — validation + required message |
 | B007 | [x] | HIGH | pom.xml non-existent test starters broke Maven build | backend/pom.xml | FIXED Session 1 — spring-boot-starter-test |
 | B008 | [x] | HIGH | MATE.jsx missing FolderKanban import — runtime crash | MATE.jsx | FIXED Session 1 |
-| B009 | [ ] | MEDIUM | Settings page Save Changes does nothing | Settings.jsx | Next: add /api/users/profile endpoint |
+| B009 | [x] | MEDIUM | Settings page Save Changes does nothing | Settings.jsx, UserController, UserProfileServiceImpl, EmailChangeRequest | FIXED — Settings Profile API (B009) |
 | B010 | [x] | MEDIUM | DashboardController excluded MEMBER role | DashboardController.java | FIXED Session 1 — restriction removed |
 | B011 | [x] | HIGH | No NotificationController | NotificationService.java | FIXED Session 1 — controller created |
 
@@ -31,8 +31,8 @@
 | S002 | [x] | CRITICAL | Department cross-org IDOR | DepartmentController.java | FIXED Session 1 |
 | S003 | [x] | HIGH | Dashboard global employee count | DashboardServiceImpl.java | FIXED Session 1 |
 | S004 | [x] | MEDIUM | @CrossOrigin on DepartmentController | DepartmentController.java | FIXED Session 1 |
-| S005 | [ ] | MEDIUM | Default JWT secret fallback is predictable in production | application.properties, JwtUtil.java | Next: add startup WARNING if JWT_SECRET not set |
-| S006 | [ ] | LOW | Email verification OTP has no attempt counter | AuthServiceImpl.java | Next: add attempt tracking to verifyEmail |
+| S005 | [x] | MEDIUM | Default JWT secret fallback is predictable in production | application.properties, JwtUtil.java, backend/.env.example | FIXED — fail-fast @PostConstruct validation, no fallback |
+| S006 | [x] | LOW | Email verification OTP has no attempt counter | OtpService.java, AuthServiceImpl.java | FIXED — wired OtpService (5 attempts, 10-min expiry, 60s resend cooldown) |
 
 ---
 
@@ -43,7 +43,7 @@
 | BE001 | [x] | HIGH | No NotificationController | — | DONE Session 1 |
 | BE002 | [x] | MEDIUM | EmployeeController returned raw Entity | EmployeeController.java | DONE Session 1 — returns DTO |
 | BE003 | [x] | MEDIUM | DepartmentController returned raw Entity | DepartmentController.java | DONE Session 1 |
-| BE004 | [ ] | MEDIUM | Settings/profile update API | — | Create PUT /api/users/profile |
+| BE004 | [x] | MEDIUM | Settings/profile update API | UserController, UserProfileServiceImpl, AuthController | DONE — /api/users/profile, /notification-preferences, /password, /email-change, /auth/confirm-email-change |
 | BE005 | [ ] | LOW | No org settings endpoint | OrganizationRepository.java | Add PATCH /api/organizations/{id} |
 
 ---
@@ -54,9 +54,9 @@
 |----|--------|----------|-------------|---------------|-------------|
 | FE001 | [x] | HIGH | No Notifications page | App.jsx, Sidebar.jsx | DONE Session 1 |
 | FE002 | [x] | HIGH | Team page read-only | Team.jsx | DONE Session 1 — full CRUD |
-| FE003 | [ ] | MEDIUM | Settings page Save Changes is no-op | Settings.jsx | Connect to profile endpoint |
+| FE003 | [x] | MEDIUM | Settings page Save Changes is no-op | Settings.jsx, ConfirmEmailChange.jsx, api.js, App.jsx | DONE — connected to profile, preferences, password, and email-change APIs |
 | FE004 | [x] | MEDIUM | Goals page had no edit/delete | Goals.jsx | DONE Session 1 |
-| FE005 | [ ] | LOW | Company page not in sidebar | Sidebar.jsx | Add Company link to sidebar |
+| FE005 | [x] | LOW | Company page not in sidebar | Sidebar.jsx | DONE — added Company (/companies) link with Building2 icon |
 | FE006 | [x] | LOW | Dashboard navigation buttons inert | Dashboard.jsx | DONE Session 1 |
 
 ---
@@ -100,9 +100,9 @@
 | AF008 | [ ] | P4 | Multiple organizations support |
 | AF009 | [ ] | P4 | Subscription/billing architecture |
 | AF010 | [ ] | P4 | Data export (CSV/JSON) |
-| AF011 | [ ] | P1 | Company page accessible from sidebar |
-| AF012 | [ ] | P1 | Settings page connected to profile API |
+| AF011 | [x] | P1 | Company page accessible from sidebar | DONE — duplicate of FE005 |
+| AF012 | [x] | P1 | Settings page connected to profile API | DONE — duplicate of FE003 |
 
 ---
 
-_Last Updated: 2026-11-02 Session 1_
+_Last Updated: 2026-11-27_

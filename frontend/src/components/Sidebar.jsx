@@ -6,6 +6,7 @@ import {
   FolderKanban,
   Target,
   Users,
+  Building2,
   TrendingUp,
   Calendar,
   Activity,
@@ -26,6 +27,7 @@ const navItems = [
     { to: "/projects", icon: FolderKanban, label: "Projects" },
     { to: "/goals", icon: Target, label: "Goals" },
     { to: "/team", icon: Users, label: "Team" },
+    { to: "/companies", icon: Building2, label: "Company" },
     { to: "/growth", icon: TrendingUp, label: "Growth" },
   ]},
   { section: "WORKSPACE", items: [

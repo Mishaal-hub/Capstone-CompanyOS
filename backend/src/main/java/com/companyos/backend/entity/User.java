@@ -105,6 +105,20 @@ public class User {
     @Column(name = "last_login")
     private LocalDateTime lastLogin;
 
+    // ── Notification preferences ─────────────────────────────────────────────
+
+    @Column(name = "notify_task_reminders", columnDefinition = "boolean default true")
+    private Boolean notifyTaskReminders = Boolean.TRUE;
+
+    @Column(name = "notify_project_updates", columnDefinition = "boolean default true")
+    private Boolean notifyProjectUpdates = Boolean.TRUE;
+
+    @Column(name = "notify_mate_insights", columnDefinition = "boolean default true")
+    private Boolean notifyMateInsights = Boolean.TRUE;
+
+    @Column(name = "notify_weekly_digest", columnDefinition = "boolean default true")
+    private Boolean notifyWeeklyDigest = Boolean.TRUE;
+
     /**
      * Set createdAt automatically before first INSERT.
      */
@@ -172,4 +186,33 @@ public class User {
     // ── lastLogin ─────────────────────────────────────────────────────────────
     public LocalDateTime getLastLogin()                  { return lastLogin; }
     public void setLastLogin(LocalDateTime lastLogin)    { this.lastLogin = lastLogin; }
+
+    // ── Notification preferences ─────────────────────────────────────────────
+    public Boolean getNotifyTaskReminders() {
+        return notifyTaskReminders != null ? notifyTaskReminders : Boolean.TRUE;
+    }
+    public void setNotifyTaskReminders(Boolean notifyTaskReminders) {
+        this.notifyTaskReminders = notifyTaskReminders;
+    }
+
+    public Boolean getNotifyProjectUpdates() {
+        return notifyProjectUpdates != null ? notifyProjectUpdates : Boolean.TRUE;
+    }
+    public void setNotifyProjectUpdates(Boolean notifyProjectUpdates) {
+        this.notifyProjectUpdates = notifyProjectUpdates;
+    }
+
+    public Boolean getNotifyMateInsights() {
+        return notifyMateInsights != null ? notifyMateInsights : Boolean.TRUE;
+    }
+    public void setNotifyMateInsights(Boolean notifyMateInsights) {
+        this.notifyMateInsights = notifyMateInsights;
+    }
+
+    public Boolean getNotifyWeeklyDigest() {
+        return notifyWeeklyDigest != null ? notifyWeeklyDigest : Boolean.TRUE;
+    }
+    public void setNotifyWeeklyDigest(Boolean notifyWeeklyDigest) {
+        this.notifyWeeklyDigest = notifyWeeklyDigest;
+    }
 }

@@ -31,10 +31,25 @@ public class NotificationServiceImpl implements NotificationService {
         Long orgId = TenantContext.getTenantId();
         if (orgId == null || userId == null) return;
 
+        User target = userRepository.findById(userId).orElse(null);
+        if (target != null && !isNotificationEnabled(target, type)) {
+            return;
+        }
+
         Notification notification = new Notification(orgId, userId, type, title, message);
         notification.setReferenceEntityType(entityType);
         notification.setReferenceEntityId(entityId);
         notificationRepository.save(notification);
+    }
+
+    private boolean isNotificationEnabled(User user, String type) {
+        if (type == null) return true;
+        return switch (type) {
+            case "TASK_ASSIGNED", "DEADLINE_RISK" -> Boolean.TRUE.equals(user.getNotifyTaskReminders());
+            case "PROJECT_UPDATE" -> Boolean.TRUE.equals(user.getNotifyProjectUpdates());
+            case "MATE_RECOMMENDATION" -> Boolean.TRUE.equals(user.getNotifyMateInsights());
+            default -> true;
+        };
     }
 
     @Override

@@ -183,3 +183,14 @@ export function getDepartments() { return api.get('/departments'); }
 export function createDepartment(data) { return api.post('/departments', data); }
 export function updateDepartment(id, data) { return api.put(`/departments/${id}`, data); }
 export function deleteDepartment(id) { return api.delete(`/departments/${id}`); }
+
+// User profile (logged-in user)
+export function getMyProfile() { return api.get('/users/me'); }
+export function updateMyProfile(data) { return api.patch('/users/me', data); }
+
+export function getProfile() { return api.get('/users/profile'); }
+export function updateProfile(data) { return api.put('/users/profile', data); }
+export function changePassword(data) { return api.put('/users/password', data); }
+export function updateNotificationPrefs(data) { return api.put('/users/notification-preferences', data); }
+export function requestEmailChange(data) { return api.post('/users/email-change', data); }
+export function confirmEmailChange(token) { return api.post('/auth/confirm-email-change', { token }); }

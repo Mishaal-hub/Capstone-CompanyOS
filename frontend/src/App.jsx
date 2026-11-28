@@ -16,6 +16,7 @@ import Settings from "./pages/Settings";
 import Company from "./pages/Company";
 import Calendar from "./pages/Calendar";
 import Notifications from "./pages/Notifications";
+import ConfirmEmailChange from "./pages/ConfirmEmailChange";
 
 import "./App.css";
 
@@ -55,6 +56,10 @@ export default function App() {
         <div className="animate-spin w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full" />
       </div>
     );
+  }
+
+  if (window.location.pathname === "/confirm-email-change") {
+    return <ConfirmEmailChange />;
   }
 
   if (!loggedIn) {
