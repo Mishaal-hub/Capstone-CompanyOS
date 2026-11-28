@@ -10,6 +10,9 @@ public class Company {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long companyId;
 
+    @Column(name = "organization_id")
+    private Long organizationId;
+
     private String companyName;
 
     private String email;
@@ -30,6 +33,14 @@ public class Company {
 
     public void setCompanyId(Long companyId) {
         this.companyId = companyId;
+    }
+
+    public Long getOrganizationId() {
+        return organizationId;
+    }
+
+    public void setOrganizationId(Long organizationId) {
+        this.organizationId = organizationId;
     }
 
     public String getCompanyName() {
