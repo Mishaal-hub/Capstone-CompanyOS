@@ -30,7 +30,7 @@ The long-term platform will bring together:
 
 ---
 
-## 🎯 Problem Statement
+ ## 🎯 Problem Statement
 
 Many organizations depend on multiple disconnected applications for:
 
