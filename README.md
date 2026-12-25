@@ -1,4 +1,4 @@
-# CompanyOS
+## CompanyOS
 
 > **An Adaptive Business Operating System powered by MATE Intelligence.**
 
