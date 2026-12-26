@@ -26,7 +26,7 @@ The long-term platform will bring together:
 * 🤖 MATE — AI-powered company intelligence
 * 📊 Dashboards & Reports
 
-> **Vision:** Build. Learn. Improve. Grow.
+>> **Version** Build. Learn. Improve. Grow.
 
 ---
 
