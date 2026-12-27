@@ -442,3 +442,26 @@ nothing to commit, working tree clean
 **HEAD matches origin/main:** YES
 
 **Task Status:** COMPLETE ✅
+
+
+---
+
+## Session — 2026-11-26 (Settings Profile API — B009)
+
+- **JwtAuthFilter**: Injected `UserRepository` and verified `userId` claim exists and `user.getUsername()` matches the token subject before authenticating, rejecting stale JWTs after email changes (`401`).
+- **Notification Preferences (`User`, `NotificationServiceImpl`)**: Added `notifyTaskReminders`, `notifyProjectUpdates`, `notifyMateInsights`, and `notifyWeeklyDigest` (default `true`, null-safe getters) and enforced toggle filtering in `NotificationServiceImpl.sendNotification(...)` (`APPROVAL_REQUIRED` and unknown types always delivered).
+- **Profile & Password API (`UserController`, `UserProfileService`, `UserProfileServiceImpl`, DTOs)**: Added `GET/PUT /api/users/profile`, `PUT /api/users/notification-preferences`, and `PUT /api/users/password` with shared `PasswordPolicy` regex, `AuditService.log`, and Google-only account guards (`403`).
+- **Email Change Flow (`EmailChangeRequest`, `EmailChangeRequestRepository`, `EmailService`, `AuthController`, `UserController`)**: Added `POST /api/users/email-change` (32-byte `SecureRandom` token, SHA-256 hash only, 30-min TTL, 60s cooldown, invalidates prior pending tokens) and public `POST /api/auth/confirm-email-change` (updates `username`, writes `AuditLog` directly via `AuditLogRepository`, emails security notice to old address).
+- **Frontend (`api.js`, `Settings.jsx`, `ConfirmEmailChange.jsx`, `App.jsx`)**: Wired `Settings.jsx` to real profile/preferences/password/email-change APIs with pending-email banner and Google-account disablement, and added public `/confirm-email-change` route.
+- **Verification**: `cd backend && ./mvnw.cmd test` (`Tests run: 28, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`); `cd frontend && npm run build` (exit `0`).
+
+
+---
+
+## Session — 2026-11-27 (Quick wins — S005, S006, FE005)
+
+- **S005 (`JwtUtil`, `application.properties`, `backend/.env.example`, `BackendApplicationTests`, `JwtUtilTests`)**: Removed public default JWT secret fallback; `JwtUtil.initKey()` now fails fast with `IllegalStateException` if `jwt.secret` is missing, blank, `< 32` chars, or equal to the old public default.
+- **S006 (`OtpService`, `AuthServiceImpl`, `OtpServiceTests`, `SignupVerificationIntegrationTests`)**: Wired signup verification (`register`, `verifyEmail`, `resendVerification`) to `OtpService` (5-attempt lockout, 10-min expiry, 60s resend cooldown, expired-entry cleanup, `Clock` injection for deterministic tests). Left `User.verificationCode` as `null`.
+- **FE005 (`Sidebar.jsx`)**: Added `Company` (`/companies`, `Building2` icon) next to `Team`.
+- **Documentation**: Closed `S005`, `S006`, `FE005`, `AF011`, and `AF012` in `PENDING_TASKS.md`; updated `CURRENT_STATE.md` and `CHANGELOG.md`.
+- **Verification**: `JwtUtilTests` + full backend suite passed 33/33 after Task 1; Task 2's backend test run was denied by user permission; `cd frontend && npm run build` exited `0` (`✓ built in 1.30s`) after Task 3.

@@ -12,7 +12,8 @@ import org.springframework.test.context.TestPropertySource;
     "spring.datasource.password=",
     "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
     "spring.jpa.hibernate.ddl-auto=create-drop",
-    "spring.jpa.properties.hibernate.hbm2ddl.halt_on_error=true"
+    "spring.jpa.properties.hibernate.hbm2ddl.halt_on_error=true",
+    "jwt.secret=companyos-test-signing-key-not-for-production-32-chars-min"
 })
 class BackendApplicationTests {
 

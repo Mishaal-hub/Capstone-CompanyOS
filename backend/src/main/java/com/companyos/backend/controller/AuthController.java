@@ -1,5 +1,6 @@
 package com.companyos.backend.controller;
 
+import com.companyos.backend.dto.ConfirmEmailChangeRequestDTO;
 import com.companyos.backend.dto.ForgotPasswordRequest;
 import com.companyos.backend.dto.LoginRequest;
 import com.companyos.backend.dto.LoginResponse;
@@ -7,6 +8,7 @@ import com.companyos.backend.dto.RegisterRequest;
 import com.companyos.backend.dto.ResetPasswordRequest;
 import com.companyos.backend.dto.VerifyResetOtpRequest;
 import com.companyos.backend.service.AuthService;
+import com.companyos.backend.service.UserProfileService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -23,9 +25,11 @@ import java.util.Map;
 public class AuthController {
 
     private final AuthService authService;
+    private final UserProfileService userProfileService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, UserProfileService userProfileService) {
         this.authService = authService;
+        this.userProfileService = userProfileService;
     }
 
     // =========================================================
@@ -233,5 +237,19 @@ public class AuthController {
                 );
 
         return ResponseEntity.ok(message);
+    }
+
+    // =========================================================
+    // CONFIRM EMAIL CHANGE (PUBLIC)
+    // POST /api/auth/confirm-email-change
+    // =========================================================
+
+    @PostMapping("/confirm-email-change")
+    public ResponseEntity<Map<String, String>> confirmEmailChange(
+            @Valid @RequestBody ConfirmEmailChangeRequestDTO request) {
+        userProfileService.confirmEmailChange(request.getToken());
+        return ResponseEntity.ok(Map.of(
+                "message", "Email address updated successfully. Please sign in with your new email."
+        ));
     }
 }

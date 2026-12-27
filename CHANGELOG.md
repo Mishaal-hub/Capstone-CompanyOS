@@ -5,6 +5,21 @@
 
 ---
 
+## [Quick Wins] — 2026-11-27
+
+### Security
+- **JwtUtil / application.properties (S005)** — Removed the public default JWT secret fallback. `JwtUtil.initKey()` now trims `jwt.secret`, rejects `null`/blank, `< 32` chars, or the old public default with `IllegalStateException`, and uses UTF-8 bytes.
+- **AuthServiceImpl / OtpService (S006)** — Wired signup email verification (`register`, `verifyEmail`, `resendVerification`) to `OtpService` (5 wrong-attempt lockout, 10-minute expiry, 60-second resend cooldown, expired-entry cleanup, and `User.verificationCode` left `null`).
+
+### Added
+- **Sidebar.jsx (FE005)** — Added **Company** (`/companies`, `Building2` icon) next to **Team** in `navItems`.
+
+### Testing
+- **Backend** — `./mvnw.cmd test` passed 33/33 after Task 1 (`JwtUtilTests` + existing tests); Task 2 added `OtpServiceTests` (4 unit tests) and `SignupVerificationIntegrationTests` (2 integration tests), not executed after Task 2 edits due to command permission denial.
+- **Frontend** — `npm run build`: ✓ 1846 modules, 0 errors (exit 0).
+
+---
+
 ## [Session 1] — 2026-11-02
 
 ### Fixed

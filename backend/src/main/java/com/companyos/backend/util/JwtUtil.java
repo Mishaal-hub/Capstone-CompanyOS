@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
+import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.util.Date;
 
@@ -15,7 +16,10 @@ import java.util.Date;
 @Component
 public class JwtUtil {
 
-    @Value("${jwt.secret:default-companyos-dev-jwt-secret-key-32-chars-minimum!}")
+    private static final String DISALLOWED_PUBLIC_DEFAULT =
+            "default-companyos-dev-jwt-secret-key-32-chars-minimum!";
+
+    @Value("${jwt.secret:}")
     private String secretString;
 
     private Key signingKey;
@@ -24,10 +28,14 @@ public class JwtUtil {
 
     @PostConstruct
     private void initKey() {
-        if (secretString == null || secretString.trim().length() < 32) {
-            secretString = "default-companyos-dev-jwt-secret-key-32-chars-minimum!";
+        String trimmed = secretString == null ? "" : secretString.trim();
+        if (trimmed.isEmpty() || trimmed.length() < 32 || DISALLOWED_PUBLIC_DEFAULT.equals(trimmed)) {
+            throw new IllegalStateException(
+                    "JWT_SECRET is required, must be at least 32 characters, and must not use the old public default. "
+                    + "Set JWT_SECRET in backend/.env or your environment (generate one with: openssl rand -base64 48)."
+            );
         }
-        byte[] keyBytes = secretString.getBytes();
+        byte[] keyBytes = trimmed.getBytes(StandardCharsets.UTF_8);
         this.signingKey = Keys.hmacShaKeyFor(keyBytes);
     }
 

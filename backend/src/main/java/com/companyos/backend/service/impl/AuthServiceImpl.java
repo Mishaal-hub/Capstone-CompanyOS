@@ -11,6 +11,7 @@ import com.companyos.backend.repository.OrganizationRepository;
 import com.companyos.backend.repository.UserRepository;
 import com.companyos.backend.service.AuthService;
 import com.companyos.backend.service.EmailService;
+import com.companyos.backend.service.OtpService;
 import com.companyos.backend.util.JwtUtil;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -37,6 +38,7 @@ public class AuthServiceImpl implements AuthService {
     private final JwtUtil jwtUtil;
     private final UserRegistrationHelper registrationHelper;
     private final GoogleTokenVerifierService googleTokenVerifierService;
+    private final OtpService otpService;
 
     private final SecureRandom secureRandom = new SecureRandom();
 
@@ -72,7 +74,8 @@ private final Map<String, PasswordResetOtp> passwordResetSessions =
             EmailService emailService,
             JwtUtil jwtUtil,
             UserRegistrationHelper registrationHelper,
-            GoogleTokenVerifierService googleTokenVerifierService) {
+            GoogleTokenVerifierService googleTokenVerifierService,
+            OtpService otpService) {
 
         this.userRepository = userRepository;
         this.organizationRepository = organizationRepository;
@@ -81,6 +84,7 @@ private final Map<String, PasswordResetOtp> passwordResetSessions =
         this.jwtUtil = jwtUtil;
         this.registrationHelper = registrationHelper;
         this.googleTokenVerifierService = googleTokenVerifierService;
+        this.otpService = otpService;
     }
 
     @PostConstruct
@@ -123,17 +127,19 @@ private final Map<String, PasswordResetOtp> passwordResetSessions =
         user.setRole(Role.OWNER.name());
         user.setStatus("ACTIVE");
         user.setVerified(false);
-        user.setVerificationCode(generateVerificationCode());
+        // Signup OTPs are managed in-memory by OtpService (a restart invalidates pending codes; users can resend).
+        user.setVerificationCode(null);
         user.setAuthProvider("LOCAL");
 
         String slug = orgName.toLowerCase().replaceAll("[^a-z0-9]", "-") + "-" + secureRandom.nextInt(10000);
         Organization organization = new Organization(orgName, slug);
         organization.setEmail(email);
 
-        User savedUser = registrationHelper.saveUserWithOrganization(user, organization);
+        registrationHelper.saveUserWithOrganization(user, organization);
 
+        String otp = otpService.generateOtp(email);
         try {
-            emailService.sendVerificationEmail(email, savedUser.getVerificationCode());
+            emailService.sendVerificationEmail(email, otp);
         } catch (Exception e) {
             return "Registration successful. Account created but verification email could not be sent. " +
                     "Please use POST /api/auth/resend-verification to request a new code.";
@@ -154,10 +160,7 @@ private final Map<String, PasswordResetOtp> passwordResetSessions =
             return "This account is already verified. You can log in.";
         }
 
-        if (user.getVerificationCode() == null ||
-            !user.getVerificationCode().equals(code.trim())) {
-            throw new IllegalArgumentException("Invalid verification code.");
-        }
+        otpService.verifyOtp(email, code == null ? "" : code.trim());
 
         user.setVerified(true);
         user.setVerificationCode(null);
@@ -178,8 +181,8 @@ private final Map<String, PasswordResetOtp> passwordResetSessions =
             return "This account is already verified. You can log in.";
         }
 
-        String newCode = generateVerificationCode();
-        user.setVerificationCode(newCode);
+        String newCode = otpService.generateResendOtp(email);
+        user.setVerificationCode(null);
         userRepository.save(user);
 
         try {

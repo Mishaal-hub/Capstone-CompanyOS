@@ -1,6 +1,6 @@
 # CompanyOS — Current State
 
-> **Last updated:** 2026-11-02 (Session 1 — Post Bug-Fix Pass)
+> **Last updated:** 2026-11-27 (Quick wins — S005, S006, FE005)
 > **Purpose:** Accurate snapshot of what is complete, partial, pending, and broken.
 
 ---
@@ -20,16 +20,21 @@ CompanyOS is a full-stack Business Operating System built with Spring Boot (Java
 ### Backend
 ```
 ./mvnw.cmd test
-Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 28, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS
 ```
 - BackendApplicationTests (context loads): PASS
 - CalendarEventIntegrationTests (11 tests): ALL PASS
+- JwtAuthFilterIntegrationTests (1 test): PASS
+- NotificationPreferenceTests (5 tests): ALL PASS
+- UserProfileIntegrationTests (4 tests): ALL PASS
+- ChangePasswordIntegrationTests (3 tests): ALL PASS
+- EmailChangeIntegrationTests (3 tests): PASS
 
 ### Frontend Build
 ```
 npm run build
-✓ built in 1.46s (1845 modules)
+✓ built in 1.30s (1846 modules)
 Exit Code: 0
 ```
 **No warnings or errors.**
@@ -55,6 +60,7 @@ Exit Code: 0
 | Audit logging | ✅ Complete | Org-scoped, CREATE/UPDATE/DELETE events |
 | Notification service | ✅ Complete | Send, retrieve, markRead, markAllRead, unreadCount |
 | Notification controller | ✅ Fixed (this session) | GET /api/notifications, PATCH /read, PATCH /read-all |
+| User profile & settings API | ✅ Complete | GET/PUT /api/users/profile, PUT /notification-preferences, PUT /password, POST /email-change, POST /api/auth/confirm-email-change |
 | Employee CRUD (org-scoped) | ✅ Fixed (this session) | Now scoped to orgId — was global IDOR vulnerability |
 | Department CRUD (org-scoped) | ✅ Fixed (this session) | Now scoped to orgId — was global IDOR vulnerability |
 
@@ -75,9 +81,10 @@ Exit Code: 0
 | Growth | ✅ Complete | Health breakdown from real data |
 | MATE | ✅ Fixed | FolderKanban import crash fixed, data-driven insights |
 | Notifications | ✅ New page | GET/mark-read/mark-all-read, unread count |
-| Settings | ⚠️ Partial | UI shell only — Save Changes does nothing |
+| Settings | ✅ Complete | Connected to /api/users/profile, notification preferences, password dialog, email change flow |
+| Confirm Email Change | ✅ New page | Public /confirm-email-change route handling token confirmation & localStorage clear |
 | Company | ✅ Complete | CRUD via /api/companies |
-| Sidebar | ✅ Updated | Notifications link added |
+| Sidebar | ✅ Updated | Notifications and Company (/companies) links added |
 
 ---
 
@@ -91,9 +98,9 @@ Exit Code: 0
 | @CrossOrigin on DepartmentController | ✅ Removed |
 | JWT signed with configurable secret | ✅ In place — env var JWT_SECRET |
 | BCrypt on all passwords/OTPs | ✅ In place |
-| OTP brute-force protection (5 attempts) | ✅ In place for Google + password reset OTPs |
-| Email verification OTP — no attempt tracking | ⚠️ Open — low risk (accounts locked after unverified, each resend generates new code) |
-| Default JWT fallback secret in production | ⚠️ Open — warns in code but does not hard-fail startup |
+| OTP brute-force protection (5 attempts) | ✅ In place for signup, Google, and password reset OTPs |
+| Email verification OTP — attempt limit, expiry, resend cooldown | ✅ Fixed — `AuthServiceImpl` wired to `OtpService` (5 attempts, 10-min expiry, 60s resend cooldown) |
+| Default JWT fallback secret in production | ✅ Fixed — removed fallback; `JwtUtil` fails fast on startup if `JWT_SECRET` is missing, <32 chars, or old default |
 | CORS localhost-only | ⚠️ Intentional for dev — production domains must be added before deploy |
 
 ---
@@ -102,10 +109,10 @@ Exit Code: 0
 
 | ID | Severity | Description |
 |----|----------|-------------|
-| B009 | Medium | Settings page "Save Changes" is a no-op — needs /api/profile or /api/users/me endpoint |
-| S005 | Medium | Default JWT fallback secret — should log startup ERROR if JWT_SECRET not set in prod |
-| S006 | Low | Email verification OTP has no attempt tracking in AuthServiceImpl.verifyEmail |
-| FE005 | Low | Company page /companies not in sidebar — accessible via direct URL only |
+| B009 | Done | Settings Profile API, notification preferences, password change, and email-change confirmation implemented |
+| S005 | Done | Fail-fast `JWT_SECRET` validation in `JwtUtil`; removed public default |
+| S006 | Done | Signup email verification wired to `OtpService` (5 attempts, 10-min expiry, 60s resend cooldown) |
+| FE005 | Done | Company link (`/companies`) added to `Sidebar.jsx` |
 | FE006 | Done | Dashboard calendar/projects navigation buttons — FIXED this session |
 
 ---

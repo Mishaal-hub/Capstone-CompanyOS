@@ -1,5 +1,6 @@
 package com.companyos.backend.security;
 
+import com.companyos.backend.repository.UserRepository;
 import com.companyos.backend.util.JwtUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -21,9 +22,11 @@ import java.util.List;
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
+    private final UserRepository userRepository;
 
-    public JwtAuthFilter(JwtUtil jwtUtil) {
+    public JwtAuthFilter(JwtUtil jwtUtil, UserRepository userRepository) {
         this.jwtUtil = jwtUtil;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -43,22 +46,29 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     String username = jwtUtil.extractUsername(token);
                     String role     = jwtUtil.extractRole(token);
                     Long orgId      = jwtUtil.extractOrganizationId(token);
+                    Long userId     = jwtUtil.extractUserId(token);
 
                     if (orgId != null) {
                         TenantContext.setTenantId(orgId);
                     }
 
-                    SimpleGrantedAuthority authority =
-                            new SimpleGrantedAuthority("ROLE_" + role);
+                    boolean matchesCurrentUser = userId != null && userRepository.findById(userId)
+                            .filter(user -> username != null && username.equals(user.getUsername()))
+                            .isPresent();
 
-                    UsernamePasswordAuthenticationToken authentication =
-                            new UsernamePasswordAuthenticationToken(
-                                    username,
-                                    null,
-                                    List.of(authority)
-                            );
+                    if (matchesCurrentUser) {
+                        SimpleGrantedAuthority authority =
+                                new SimpleGrantedAuthority("ROLE_" + role);
 
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                        UsernamePasswordAuthenticationToken authentication =
+                                new UsernamePasswordAuthenticationToken(
+                                        username,
+                                        null,
+                                        List.of(authority)
+                                );
+
+                        SecurityContextHolder.getContext().setAuthentication(authentication);
+                    }
                 }
             }
 
