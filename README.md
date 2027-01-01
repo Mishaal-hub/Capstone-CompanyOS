@@ -8,7 +8,7 @@ The goal is to reduce the need for disconnected tools by providing a centralized
 
 ---
 
-## 🚀 Project Vision
+## 🚀 Project VisioN
 
 CompanyOS aims to become an intelligent operating layer for organizations.
 
